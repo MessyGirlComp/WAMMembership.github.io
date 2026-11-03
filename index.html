@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Members Video Gallery</title>
+<style>
+  :root{
+    --bg:#0e0f14; --panel:#171923; --panel2:#1f2230; --text:#eef0f6; --muted:#9aa1b5;
+    --accent:#ff5c8a; --accent2:#8b5cf6; --danger:#ff4d4d; --ok:#38d39f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  button{font:inherit;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* ---------- Overlays (age gate + login) ---------- */
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(1200px 600px at 50% -10%,#2a1b3d 0,#0e0f14 60%);z-index:50}
+  .card{width:100%;max-width:440px;background:var(--panel);border:1px solid #2a2e40;border-radius:18px;padding:32px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .card h1{margin:0 0 6px;font-size:1.5rem}
+  .card p{color:var(--muted);line-height:1.5}
+  .warn{border:2px solid var(--danger);background:rgba(255,77,77,.08);border-radius:12px;padding:16px;margin:18px 0}
+  .warn strong{color:var(--danger);display:block;font-size:1.05rem;margin-bottom:6px}
+  .warn ul{margin:8px 0 0 18px;padding:0;color:var(--text);font-size:.92rem;line-height:1.5}
+  label.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:.92rem;color:var(--text);cursor:pointer}
+  label.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}
+  .btn{width:100%;padding:13px;border:0;border-radius:10px;font-weight:600;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));transition:.15s}
+  .btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+  .btn.ghost{background:transparent;border:1px solid #3a3f57;color:var(--muted);margin-top:10px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  .field input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #333853;background:var(--panel2);color:var(--text);font:inherit}
+  .field input:focus{outline:2px solid var(--accent2);border-color:transparent}
+  .error{color:var(--danger);font-size:.88rem;min-height:1.2em;margin:4px 0 10px}
+
+  /* ---------- Gallery ---------- */
+  header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;
+    padding:16px 28px;background:rgba(14,15,20,.9);backdrop-filter:blur(8px);border-bottom:1px solid #22263a}
+  header h2{margin:0;font-size:1.2rem}
+  header .who{color:var(--muted);font-size:.9rem;display:flex;gap:14px;align-items:center}
+  header .who button{background:var(--panel2);border:1px solid #333853;color:var(--text);padding:7px 14px;border-radius:8px}
+  main{max-width:1200px;margin:0 auto;padding:28px}
+  .month{margin-bottom:44px}
+  .month h3{font-size:1.15rem;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid #22263a;display:flex;gap:10px;align-items:center}
+  .badge{font-size:.7rem;background:var(--accent);color:#fff;padding:3px 8px;border-radius:99px;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+  .vid{background:var(--panel);border:1px solid #262a3d;border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s;text-decoration:none;color:inherit;display:block}
+  .vid:hover{transform:translateY(-4px);border-color:var(--accent2);box-shadow:0 10px 30px rgba(139,92,246,.2)}
+  .thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#2a2e46,#1a1c2a);position:relative;display:flex;align-items:center;justify-content:center}
+  .thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;-webkit-user-drag:none}
+  .play{width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;position:relative;font-size:1.3rem}
+  .info{padding:14px}
+  .info h4{margin:0 0 4px;font-size:1rem}
+  .info p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.4}
+  .empty{color:var(--muted);text-align:center;padding:60px 0}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:30px 20px 50px}
+</style>
+</head>
+<body>
+
+<!-- ===================== AGE VERIFICATION ===================== -->
+<div class="overlay" id="ageGate">
+  <div class="card">
+    <h1>🔞 Age Verification</h1>
+    <p>This is a private members-only area containing adult content.</p>
+    <div class="warn">
+      <strong>⚠ WARNING – ADULTS ONLY (18+)</strong>
+      By entering you confirm that:
+      <ul>
+        <li>You are at least 18 years old (or the age of majority where you live).</li>
+        <li>Viewing adult content is legal in your location.</li>
+        <li>You are an active paying member and will not share your login.</li>
+        <li>You will not copy, record, download or redistribute any video.</li>
+      </ul>
+    </div>
+    <label class="check"><input type="checkbox" id="ageCheck"> I confirm I am 18 or older and agree to the terms above.</label>
+    <button class="btn" id="ageEnter" disabled>Enter</button>
+    <button class="btn ghost" id="ageLeave">Leave</button>
+  </div>
+</div>
+
+<!-- ===================== LOGIN ===================== -->
+<div class="overlay hidden" id="loginGate">
+  <form class="card" id="loginForm" autocomplete="off">
+    <h1>Member Login</h1>
+    <p>Enter the username and password provided with your membership.</p>
+    <div class="field"><label for="u">Username</label><input id="u" type="text" required autocapitalize="none" spellcheck="false"></div>
+    <div class="field"><label for="p">Password</label><input id="p" type="password" required></div>
+    <div class="error" id="loginErr"></div>
+    <button class="btn" type="submit" id="loginBtn">Log In</button>
+  </form>
+</div>
+
+<!-- ===================== GALLERY ===================== -->
+<div id="app" class="hidden">
+  <header>
+    <h2>🎬 Monthly Videos</h2>
+    <div class="who"><span id="whoName"></span><button id="logout">Log out</button></div>
+  </header>
+  <main id="gallery"></main>
+  <footer>Members only. Sharing or recording is prohibited.</footer>
+</div>
+
+<script>
+/* =====================================================================
+   ✏️  EDIT THIS SECTION
+   ===================================================================== */
+
+// 1) MEMBER LOGINS – add one line per member.
+//    "expires" is optional (YYYY-MM-DD) – login stops working after that date.
+const MEMBERS = [
+  { user: "member1", pass: "ChangeMe123", expires: "2027-12-31" },
+  { user: "member2", pass: "AnotherPass456" },
+];
+
+// 2) VIDEOS – newest first. "month" groups them in the gallery (YYYY-MM).
+//    src   = path or URL of your .mp4 file   (e.g. "videos/nov-2026.mp4")
+//    thumb = optional thumbnail image        (e.g. "thumbs/nov-2026.jpg")
+const VIDEOS = [
+  { id: "2026-11-a", month: "2026-11", title: "November – Part 1", desc: "This month's main video.", src: "videos/2026-11-a.mp4", thumb: "thumbs/2026-11-a.jpg" },
+  { id: "2026-11-b", month: "2026-11", title: "November – Bonus",  desc: "Bonus clip for members.",  src: "videos/2026-11-b.mp4", thumb: "" },
+  { id: "2026-10-a", month: "2026-10", title: "October – Part 1",  desc: "Last month's video.",      src: "videos/2026-10-a.mp4", thumb: "" },
+];
+
+const SESSION_MINUTES = 120;   // auto log-out after this long
+const MAX_ATTEMPTS = 5;        // wrong tries before a short lockout
+const LOCKOUT_SECONDS = 60;
+
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const store = sessionStorage;
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+/* ---------- Age gate ---------- */
+$("ageCheck").addEventListener("change", e => $("ageEnter").disabled = !e.target.checked);
+$("ageLeave").addEventListener("click", () => { location.href = "https://www.google.com"; });
+$("ageEnter").addEventListener("click", () => { store.setItem("ageOK", "1"); step(); });
+
+/* ---------- Login ---------- */
+let fails = 0, lockedUntil = 0;
+$("loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const err = $("loginErr");
+  if (Date.now() < lockedUntil) {
+    err.textContent = "Too many attempts. Try again in " + Math.ceil((lockedUntil - Date.now())/1000) + "s.";
+    return;
+  }
+  const u = $("u").value.trim().toLowerCase(), p = $("p").value;
+  const m = MEMBERS.find(x => x.user.toLowerCase() === u && x.pass === p);
+  if (!m) {
+    fails++;
+    if (fails >= MAX_ATTEMPTS) { lockedUntil = Date.now() + LOCKOUT_SECONDS*1000; fails = 0; err.textContent = "Too many attempts. Locked for " + LOCKOUT_SECONDS + " seconds."; }
+    else err.textContent = "Incorrect username or password.";
+    return;
+  }
+  if (m.expires && new Date() > new Date(m.expires + "T23:59:59")) {
+    err.textContent = "This membership has expired. Please renew on Patreon.";
+    return;
+  }
+  store.setItem("session", JSON.stringify({ user: m.user, exp: Date.now() + SESSION_MINUTES*60000 }));
+  store.setItem("videos", JSON.stringify(VIDEOS));   // handed to player.html
+  $("p").value = "";
+  step();
+});
+
+$("logout").addEventListener("click", () => { store.removeItem("session"); store.removeItem("videos"); step(); });
+
+function getSession(){
+  try {
+    const s = JSON.parse(store.getItem("session"));
+    if (s && s.exp > Date.now()) return s;
+  } catch(e){}
+  return null;
+}
+
+/* ---------- Which screen to show ---------- */
+function step(){
+  const age = store.getItem("ageOK") === "1";
+  const s = getSession();
+  $("ageGate").classList.toggle("hidden", age);
+  $("loginGate").classList.toggle("hidden", !age || !!s);
+  $("app").classList.toggle("hidden", !(age && s));
+  if (age && s) { $("whoName").textContent = "Signed in as " + s.user; render(); }
+  else $("gallery").innerHTML = "";
+}
+
+/* ---------- Gallery rendering ---------- */
+function render(){
+  const g = $("gallery"); g.innerHTML = "";
+  if (!VIDEOS.length) { g.innerHTML = '<div class="empty">No videos yet – check back soon!</div>'; return; }
+  const byMonth = {};
+  VIDEOS.forEach(v => (byMonth[v.month] = byMonth[v.month] || []).push(v));
+  const keys = Object.keys(byMonth).sort().reverse();
+  const nowKey = new Date().toISOString().slice(0,7);
+  keys.forEach(k => {
+    const [y, mo] = k.split("-");
+    const sec = document.createElement("section"); sec.className = "month";
+    sec.innerHTML = `<h3>${MONTHS[+mo-1]} ${y} ${k===nowKey ? '<span class="badge">NEW</span>' : ''}</h3><div class="grid"></div>`;
+    const grid = sec.querySelector(".grid");
+    byMonth[k].forEach(v => {
+      const a = document.createElement("a");
+      a.className = "vid"; a.href = "player.html?v=" + encodeURIComponent(v.id);
+      a.innerHTML = `<div class="thumb">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" draggable="false">` : ""}<div class="play">▶</div></div>
+        <div class="info"><h4>${esc(v.title)}</h4><p>${esc(v.desc||"")}</p></div>`;
+      grid.appendChild(a);
+    });
+    g.appendChild(sec);
+  });
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+// Light protection on the gallery too
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("dragstart", e => e.preventDefault());
+
+step();
+setInterval(() => { if (store.getItem("session") && !getSession()) step(); }, 30000);
+</script>
+</body>
+</html>
